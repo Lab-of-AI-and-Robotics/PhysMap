@@ -1,0 +1,3 @@
+## camera parameters
+W H fx fy cx cy depth_scale depth_trunc dataset_type k1 k2 p1 p2 k3
+960 540 676.51025390625 676.404052734375 483.06861877441406 279.2270278930664 1000.0 4.0 custom 0.0 0.0 0.0 0.0 0.0

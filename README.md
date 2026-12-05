@@ -23,7 +23,67 @@ We present PhysMap, an online Gaussian splatting SLAM system that estimates the 
 
 ## Code
 
-Code will be released soon.
+| Folder | Content |
+|---|---|
+| [`model/`](model) | The model that estimates the material, density, Young's modulus and Poisson's ratio from an image. |
+| [`slam/`](slam) | The SLAM system that builds the Gaussian map with the physics map from an RGB-D sequence. |
+| [`demo/`](demo) | An interactive viewer of three mapped rooms with rigid, deformable and cloth simulation. |
+
+## Setup
+
+Tested with Python 3.10, CUDA 11.8 and torch 2.3.1 on Linux. One environment serves the three folders.
+
+**1. Environment**
+
+```bash
+conda create -n physmap python=3.10 -y
+conda activate physmap
+pip install torch==2.3.1 torchvision==0.18.1 --index-url https://download.pytorch.org/whl/cu118
+
+export CUDA_HOME=/usr/local/cuda-11.8
+export PATH="$CUDA_HOME/bin:$PATH"
+pip install ninja "cmake<4" wheel
+pip install --no-build-isolation -r requirements.txt
+```
+
+**2. DINOv3** (for `model/` and `slam/`)
+
+DINOv3 is not part of this repository. Clone its code and download the ViT-L/16 checkpoint with the link that you get after requesting access on the [DINOv3 page](https://github.com/facebookresearch/dinov3).
+
+```bash
+git clone https://github.com/facebookresearch/dinov3
+export DINOV3_REPO=$PWD/dinov3
+export DINOV3_WEIGHTS=/path/to/dinov3_vitl16_pretrain_lvd1689m-8aa4cbdd.pth
+```
+
+**3. Compiled modules** (for `slam/`)
+
+```bash
+sudo apt install libpcl-dev
+pip install --no-build-isolation ./slam/submodules/diff-gaussian-rasterization-feature-32
+pip install --no-build-isolation ./slam/submodules/fast_gicp
+```
+
+**4. Optional models** (for `slam/`)
+
+| Model | Needed for |
+|---|---|
+| SAM 2 | Object masks, when a dataset has no ground-truth instance masks (`MASK=sam2`) |
+| Talk2DINO | The feature fidelity that is reported at the end of a run |
+
+```bash
+# SAM 2
+SAM2_BUILD_CUDA=0 pip install --no-deps --no-build-isolation 'git+https://github.com/facebookresearch/sam2.git'
+wget -P slam/weights https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_base_plus.pt
+
+# Talk2DINO
+git clone https://github.com/lorebianchi98/Talk2DINO
+export TALK2DINO_REPO=$PWD/Talk2DINO
+```
+
+## Acknowledgements
+
+PhysMap uses [DINOv3](https://github.com/facebookresearch/dinov3) and [Talk2DINO](https://github.com/lorebianchi98/Talk2DINO) for the features, [SAM 2](https://github.com/facebookresearch/sam2) for the object masks, and [gsplat](https://github.com/nerfstudio-project/gsplat), [PyBullet](https://github.com/bulletphysics/bullet3) and [NVIDIA Warp](https://github.com/NVIDIA/warp) for the demo.
 
 ## Citation
 
