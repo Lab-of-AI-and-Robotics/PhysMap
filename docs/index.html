@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Primary Meta Tags -->
+  <meta name="title" content="PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes">
+  <meta name="description" content="PhysMap estimates the density, Young's modulus, and Poisson's ratio of every object while a Gaussian splatting SLAM system builds the map.">
+  <meta name="keywords" content="Gaussian splatting, SLAM, physical parameters, Young's modulus, density, open-vocabulary, simulation, robotics">
+  <meta name="author" content="Sibaek Lee, Seongbo Ha, Minchul Kang, Kyeongsu Kang, Hyeonwoo Yu">
+  <meta name="robots" content="index, follow">
+  <meta name="language" content="English">
+  <link rel="canonical" href="https://lab-of-ai-and-robotics.github.io/PhysMap/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Lab of AI and Robotics, Sungkyunkwan University">
+  <meta property="og:title" content="PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes">
+  <meta property="og:description" content="PhysMap estimates the density, Young's modulus, and Poisson's ratio of every object while a Gaussian splatting SLAM system builds the map.">
+  <meta property="og:url" content="https://lab-of-ai-and-robotics.github.io/PhysMap/">
+  <meta property="og:image" content="https://lab-of-ai-and-robotics.github.io/PhysMap/static/images/teaser.png">
+  <meta property="og:image:alt" content="PhysMap: Gaussian map, language map, and physics map of a real room, and simulated interactions">
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes">
+  <meta name="twitter:description" content="PhysMap estimates the density, Young's modulus, and Poisson's ratio of every object while a Gaussian splatting SLAM system builds the map.">
+  <meta name="twitter:image" content="https://lab-of-ai-and-robotics.github.io/PhysMap/static/images/teaser.png">
+
+  <!-- Google Scholar -->
+  <meta name="citation_title" content="PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes">
+  <meta name="citation_author" content="Lee, Sibaek">
+  <meta name="citation_author" content="Ha, Seongbo">
+  <meta name="citation_author" content="Kang, Minchul">
+  <meta name="citation_author" content="Kang, Kyeongsu">
+  <meta name="citation_author" content="Yu, Hyeonwoo">
+  <meta name="citation_publication_date" content="2026/12/01">
+  <meta name="citation_arxiv_id" content="2612.01495">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2612.01495">
+
+  <!-- Additional SEO -->
+  <meta name="theme-color" content="#2563eb">
+  <meta name="msapplication-TileColor" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <!-- Preconnect for performance -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://ajax.googleapis.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+
+  <title>PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes</title>
+  <link rel="icon" href="data:,">
+
+  <!-- Critical CSS - Load synchronously -->
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+
+  <!-- Non-critical CSS - Load asynchronously -->
+  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+
+  <!-- Fallback for browsers that don't support preload -->
+  <noscript>
+    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  </noscript>
+
+  <!-- Fonts - Optimized loading -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Defer non-critical JavaScript -->
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+  <!-- Interactive demo: the modules below are fetched only when the demo is started -->
+  <script type="importmap">
+  {"imports": {"three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js",
+               "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.180.0/examples/jsm/",
+               "@sparkjsdev/spark": "https://sparkjs.dev/releases/spark/2.4.0/spark.module.js"}}
+  </script>
+  <script defer src="static/js/demo.js"></script>
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ScholarlyArticle",
+  "headline": "PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes",
+  "description": "PhysMap estimates the density, Young's modulus, and Poisson's ratio of every object while a Gaussian splatting SLAM system builds the map.",
+  "author": [
+    {"@type": "Person", "name": "Sibaek Lee", "affiliation": {"@type": "Organization", "name": "Sungkyunkwan University"}},
+    {"@type": "Person", "name": "Seongbo Ha", "affiliation": {"@type": "Organization", "name": "Sungkyunkwan University"}},
+    {"@type": "Person", "name": "Minchul Kang", "affiliation": {"@type": "Organization", "name": "Sungkyunkwan University"}},
+    {"@type": "Person", "name": "Kyeongsu Kang", "affiliation": {"@type": "Organization", "name": "Sungkyunkwan University"}},
+    {"@type": "Person", "name": "Hyeonwoo Yu", "affiliation": {"@type": "Organization", "name": "Sungkyunkwan University"}}
+  ],
+  "datePublished": "2026-12-01",
+  "url": "https://lab-of-ai-and-robotics.github.io/PhysMap/",
+  "image": "https://lab-of-ai-and-robotics.github.io/PhysMap/static/images/teaser.png",
+  "keywords": ["Gaussian splatting", "SLAM", "physical parameters", "open-vocabulary", "simulation", "robotics"],
+  "isAccessibleForFree": true,
+  "mainEntity": {"@type": "WebPage", "@id": "https://lab-of-ai-and-robotics.github.io/PhysMap/"},
+  "codeRepository": "https://github.com/Lab-of-AI-and-Robotics/PhysMap",
+  "sameAs": "https://arxiv.org/abs/2612.01495"
+}
+  </script>
+</head>
+<body>
+
+
+  <!-- Scroll to Top Button -->
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+
+  <main id="main-content">
+  <section class="hero">
+    <div class="hero-body">
+      <div class="container is-max-desktop">
+        <div class="columns is-centered">
+          <div class="column has-text-centered">
+            <h1 class="title is-1 publication-title">PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes</h1>
+            <div class="is-size-5 publication-authors">
+              <span class="author-block"><a href="https://sibaek-lee.github.io/" target="_blank">Sibaek Lee</a>,</span>
+              <span class="author-block"><a href="https://riboha.github.io/" target="_blank">Seongbo Ha</a>,</span>
+              <span class="author-block"><a href="https://kmc6042.github.io/" target="_blank">Minchul Kang</a>,</span>
+              <span class="author-block"><a href="https://sites.google.com/view/thithin/" target="_blank">Kyeongsu Kang</a>,</span>
+              <span class="author-block"><a href="https://bogus2000.github.io/" target="_blank">Hyeonwoo Yu</a></span>
+            </div>
+
+            <div class="is-size-5 publication-authors">
+              <span class="author-block">Department of Intelligent Robotics, Sungkyunkwan University</span>
+            </div>
+
+            <div class="column has-text-centered">
+              <div class="publication-links">
+                <span class="link-block">
+                  <a href="https://arxiv.org/pdf/2612.01495" target="_blank"
+                  class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                    </span>
+                    <span>Paper</span>
+                  </a>
+                </span>
+
+                <span class="link-block">
+                  <a href="#video"
+                  class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <i class="fab fa-youtube"></i>
+                    </span>
+                    <span>Video</span>
+                  </a>
+                </span>
+
+                <span class="link-block">
+                  <a href="https://github.com/Lab-of-AI-and-Robotics/PhysMap" target="_blank"
+                  class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <i class="fab fa-github"></i>
+                    </span>
+                    <span>Code</span>
+                  </a>
+                </span>
+
+                <span class="link-block">
+                  <a href="https://arxiv.org/abs/2612.01495" target="_blank"
+                  class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <i class="ai ai-arxiv"></i>
+                    </span>
+                    <span>arXiv</span>
+                  </a>
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+<!-- Teaser figure -->
+<section class="hero is-small">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <img src="static/images/teaser.png" alt="Gaussian map, language map, and physics map of a real room, and simulated interactions" loading="lazy"/>
+      <h2 class="subtitle has-text-centered" style="font-size:1.1rem;">
+        PhysMap builds one Gaussian map of a real room online from a handheld RGB-D capture and attaches language features and physical parameters to every object. A text query retrieves objects in the map, and the estimated parameters drive their simulation.
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<!-- Video -->
+<section class="hero is-small is-light" id="video">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Video</h2>
+      <video poster="static/images/video_poster.jpg?v=2" id="main-video" controls preload="metadata" playsinline style="width:100%; height:auto; border-radius:6px;">
+        <source src="static/videos/physmap_video.mp4?v=2" type="video/mp4">
+      </video>
+    </div>
+  </div>
+</section>
+
+
+<!-- Interaction carousel -->
+<section class="hero is-small">
+  <div class="hero-body">
+    <div class="container">
+      <h2 class="title is-3 has-text-centered">Interactions</h2>
+      <p class="has-text-centered" style="margin-top:-0.5rem;">Each object is simulated with the physical parameters PhysMap estimated for it.</p>
+      <div id="results-carousel" class="carousel results-carousel">
+        <div class="item item-int1">
+          <video poster="" id="int1" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/01_replica_cushion_press.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; A cushion on the sofa is pressed twice and springs back
+          </h2>
+        </div>
+        <div class="item item-int2">
+          <video poster="" id="int2" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/02_replica_table_things.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; A pot and a book are dragged across the coffee table
+          </h2>
+        </div>
+        <div class="item item-int3">
+          <video poster="" id="int3" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/03_replica_cushion_drop.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; A cushion is carried off the sofa and dropped
+          </h2>
+        </div>
+        <div class="item item-int4">
+          <video poster="" id="int4" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/04_replica_blankets_pull.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; Blankets are pulled
+          </h2>
+        </div>
+        <div class="item item-int5">
+          <video poster="" id="int5" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/05_replica_blanket_pull.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; A blanket is pulled off the platform
+          </h2>
+        </div>
+        <div class="item item-int6">
+          <video poster="" id="int6" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/06_replica_monitor.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; A monitor is pulled forward, tips over the edge of the desk and falls
+          </h2>
+        </div>
+        <div class="item item-int7">
+          <video poster="" id="int7" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/07_replica_pillows_press.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; Two pillows on the bed are pressed
+          </h2>
+        </div>
+        <div class="item item-int8">
+          <video poster="" id="int8" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/08_replica_blanket_flutter.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; A blanket is flapped by its edges and settles back on the bed
+          </h2>
+        </div>
+        <div class="item item-int9">
+          <video poster="" id="int9" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/09_replica_vase_drag.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; A vase with its plant is dragged off the cabinet
+          </h2>
+        </div>
+        <div class="item item-int10">
+          <video poster="" id="int10" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/10_replica_bins_push.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Replica</strong> &nbsp;&middot;&nbsp; Two bins are pushed
+          </h2>
+        </div>
+        <div class="item item-int11">
+          <video poster="" id="int11" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/11_scannet_pillow_press.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>ScanNet</strong> &nbsp;&middot;&nbsp; A backrest pillow on the bed is pressed from above
+          </h2>
+        </div>
+        <div class="item item-int12">
+          <video poster="" id="int12" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/12_scannet_chair_push.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>ScanNet</strong> &nbsp;&middot;&nbsp; A chair at the table is pushed
+          </h2>
+        </div>
+        <div class="item item-int13">
+          <video poster="" id="int13" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/13_scannet_chair_pull.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>ScanNet</strong> &nbsp;&middot;&nbsp; A dining chair is pulled away from the table
+          </h2>
+        </div>
+        <div class="item item-int14">
+          <video poster="" id="int14" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/14_scannet_recycling_bin.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>ScanNet</strong> &nbsp;&middot;&nbsp; A recycling bin is pushed
+          </h2>
+        </div>
+        <div class="item item-int15">
+          <video poster="" id="int15" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/15_real_reams.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; A row of paper reams is pushed and falls one after another
+          </h2>
+        </div>
+        <div class="item item-int16">
+          <video poster="" id="int16" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/16_real_pillow.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; A pillow is pressed and springs back
+          </h2>
+        </div>
+        <div class="item item-int17">
+          <video poster="" id="int17" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/17_real_purifier.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; An air purifier is pushed over
+          </h2>
+        </div>
+        <div class="item item-int18">
+          <video poster="" id="int18" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/18_real_paper_box.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; A paper box is pushed and tumbles off the desk
+          </h2>
+        </div>
+        <div class="item item-int19">
+          <video poster="" id="int19" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/19_real_chairs_collide.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; An office chair is pushed into another one
+          </h2>
+        </div>
+        <div class="item item-int20">
+          <video poster="" id="int20" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/20_real_box_hits_extinguisher.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; A paper box is pushed into a fire extinguisher, which falls
+          </h2>
+        </div>
+        <div class="item item-int21">
+          <video poster="" id="int21" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/21_real_tissue_box_off.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; A tissue box is shoved off the desk and falls to the floor
+          </h2>
+        </div>
+        <div class="item item-int22">
+          <video poster="" id="int22" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/22_real_kettle_hits_can.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; A kettle is pushed into a can and both fall over
+          </h2>
+        </div>
+        <div class="item item-int23">
+          <video poster="" id="int23" controls muted loop playsinline height="100%" preload="metadata">
+            <source src="static/videos/interactions/23_real_kettle_off.mp4" type="video/mp4">
+          </video>
+          <h2 class="subtitle has-text-centered">
+            <strong>Real capture</strong> &nbsp;&middot;&nbsp; A kettle is shoved off the desk and falls to the floor
+          </h2>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End interaction carousel -->
+
+
+<!-- Interactive demo -->
+<section class="hero is-small is-light" id="demo">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Interactive Demo</h2>
+      <p class="has-text-centered" style="margin-top:-0.5rem; margin-bottom:1rem;">Drag the objects of two Replica rooms or of a real scene we captured. Each one moves with the density PhysMap estimated for it. The foam cushions and the plush dent and the blankets drape with the stiffness it estimated.</p>
+      <div id="demo-box" style="position:relative; width:100%; aspect-ratio:16/9; background:#29292e; border-radius:10px; overflow:hidden;">
+        <div class="demo-cover" style="position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#29292e url('static/demo/room0/poster.jpg') center/cover;">
+          <div class="demo-checks" style="max-width:640px; margin:0 1rem 0.9rem; padding:0.8rem 1rem; background:rgba(20,20,24,0.78); border-radius:10px; color:#fff; font-size:0.9rem; line-height:1.45; text-align:left;">
+            <label style="display:flex; gap:0.6rem; align-items:flex-start; cursor:pointer; margin-bottom:0.5rem;">
+              <input type="checkbox" class="demo-check" style="margin-top:0.25rem;">
+              <span>Without WebGPU, all objects move as rigid bodies.</span>
+            </label>
+            <div style="text-align:center; margin-top:0.8rem;"><button class="button is-light is-rounded is-small demo-confirm" disabled>Confirm</button></div>
+          </div>
+          <div class="buttons is-centered demo-scenes" style="margin-bottom:0; display:none;">
+            <button class="button is-dark is-rounded is-medium" data-demo-scene="room0">Replica room (38 MB)</button>
+            <button class="button is-dark is-rounded is-medium" data-demo-scene="office1">Replica office (57 MB)</button>
+            <button class="button is-dark is-rounded is-medium" data-demo-scene="real">Real capture (29 MB)</button>
+          </div>
+          <p class="demo-msg" style="margin-top:0.8rem; color:#fff; text-shadow:0 0 6px #000; min-height:1.5em;"></p>
+        </div>
+        <div class="demo-info" style="position:absolute; left:12px; top:10px; right:12px; color:#fff; font-size:0.85rem; text-shadow:0 0 4px #000, 0 0 2px #000; pointer-events:none;"></div>
+      </div>
+      <div id="demo-bar" style="display:none; margin-top:0.6rem;" class="has-text-centered">
+        <button class="button is-small is-rounded" id="demo-reset">Reset</button>
+        <button class="button is-small is-rounded" data-demo-view="0">View 1</button>
+        <button class="button is-small is-rounded" data-demo-view="1">View 2</button>
+        <button class="button is-small is-rounded" data-demo-view="2">View 3</button>
+        <button class="button is-small is-rounded" data-demo-view="3">View 4</button>
+        <button class="button is-small is-rounded is-dark" data-demo-scene="room0">Replica room</button>
+        <button class="button is-small is-rounded is-dark" data-demo-scene="office1">Replica office</button>
+        <button class="button is-small is-rounded is-dark" data-demo-scene="real">Real capture</button>
+        <span style="margin-left:0.8rem; font-size:0.85rem;">Drag an object to move it. Hold Shift to lift it.</span>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End interactive demo -->
+
+
+<!-- Paper abstract -->
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            PhysMap estimates the density, Young's modulus, and Poisson's ratio of every object while a Gaussian splatting SLAM system builds the map. On Replica and ScanNet, it reduces the density error of appearance-based methods by more than half and the stiffness error by at least 20% in under 2&nbsp;s per scene on top of SLAM, and its parameters drive the simulation of a mapped real room.
+          </p>
+          <details style="margin-top:1.5rem;">
+            <summary style="cursor:pointer; font-weight:600; text-align:center; color:#2563eb;">Full abstract</summary>
+          <p style="margin-top:1rem;">
+            Online 3D maps capture the geometry of a scene and answer language queries about its objects, but they do not tell how the objects respond when pushed or pressed. Existing estimators of physical parameters work offline on one finished object at a time and from appearance alone. We present PhysMap, an online Gaussian splatting SLAM system that estimates the density, Young's modulus, and Poisson's ratio of every object from the DINOv3 features that also answer open-vocabulary queries. Each appearance estimate carries a standard deviation and is fused with a prior for the recognized object category, which keeps it reliable under blur and partial views. A value measured by interaction is treated as an observation of the map like a camera frame and propagated to similar objects by a Gaussian process that also selects the next object to measure. On Replica and ScanNet, our system reduces the density error of appearance-based methods by more than half and the stiffness error by at least 20% in under 2&nbsp;s per scene against 26&nbsp;s to 70&nbsp;min for the others, while keeping the tracking accuracy of the underlying SLAM at up to 15 FPS. Its parameters also drive the simulation of a mapped real room. Measuring three objects per scene chosen by the Gaussian process lowers the density and stiffness errors of the others by over 25%.
+          </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- End paper abstract -->
+
+
+
+<!-- Method -->
+<section class="section hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Method</h2>
+      <img src="static/images/overview.png" alt="Method overview of PhysMap on one Replica cushion" loading="lazy"/>
+      <h2 class="subtitle has-text-centered" style="font-size:1.1rem;">
+        1) Distill DINOv3 features into the Gaussians during SLAM &nbsp;&middot;&nbsp; 2) Fuse each appearance estimate with a category prior by its uncertainty &nbsp;&middot;&nbsp; 3) Propagate measured values to similar objects and choose the next object to measure
+      </h2>
+    </div>
+  </div>
+</section>
+
+
+<!-- Results -->
+<section class="hero is-small is-light">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <h2 class="title is-3 has-text-centered">Results</h2>
+      <div class="columns is-centered has-text-centered" style="margin-bottom:2rem;">
+        <div class="column">
+          <p class="heading">Density error</p>
+          <p class="title is-3"><span style="color:#1e8e3e;">&gt; 50%</span> lower</p>
+        </div>
+        <div class="column">
+          <p class="heading">Stiffness error</p>
+          <p class="title is-3"><span style="color:#1e8e3e;">&ge; 20%</span> lower</p>
+        </div>
+        <div class="column">
+          <p class="heading">Time per scene on top of SLAM</p>
+          <p class="title is-3"><span style="color:#1e8e3e;">&lt; 2&nbsp;s</span></p>
+        </div>
+        <div class="column">
+          <p class="heading">SLAM frame rate</p>
+          <p class="title is-3">up to <span style="color:#1e8e3e;">15 FPS</span></p>
+        </div>
+      </div>
+      <p class="has-text-centered" style="margin-top:-1rem; margin-bottom:2.5rem;">Compared with appearance-based methods on Replica and ScanNet, which take 26&nbsp;s to 70&nbsp;min per scene. The tracking accuracy of the underlying SLAM is kept.</p>
+
+      <h2 class="subtitle has-text-centered" style="font-weight:600;">Simulation with the estimated parameters of each method</h2>
+      <video class="play-in-view" poster="static/images/sim_compare_poster.jpg" controls muted loop playsinline preload="metadata" style="width:100%; height:auto;" aria-label="Simulation of a pressed cushion and a pushed toilet with the parameters of NeRF2Physics, PIXIE, VoMP, and ours">
+        <source src="static/videos/sim_compare.mp4" type="video/mp4">
+      </video>
+      <h2 class="subtitle has-text-centered">
+        A Replica cushion on a sofa pressed with a force rising to 80&nbsp;N. A ScanNet toilet pushed from the right with a force rising to 20&nbsp;N. Red marks the deformation.
+      </h2>
+    </div>
+  </div>
+</section>
+
+<!-- BibTeX -->
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <div class="bibtex-header">
+      <h2 class="title">BibTeX</h2>
+      <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+        <i class="fas fa-copy"></i>
+        <span class="copy-text">Copy</span>
+      </button>
+    </div>
+    <pre id="bibtex-code"><code>@article{lee2026physmap,
+  title={PhysMap: Online Gaussian Splatting Mapping of Physical Parameters for Interactive Scenes},
+  author={Lee, Sibaek and Ha, Seongbo and Kang, Minchul and Kang, Kyeongsu and Yu, Hyeonwoo},
+  journal={arXiv preprint arXiv:2612.01495},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+  </main>
+
+
+  <footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license"  href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  </body>
+  </html>
